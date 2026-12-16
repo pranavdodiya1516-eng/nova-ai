@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova AI — Intelligent Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='40' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M18.2 3.4C19.3 2.8 20.7 2.8 21.8 3.4L33.2 10C34.3 10.6 35 11.8 35 13.1V26.9C35 28.2 34.3 29.4 33.2 30L21.8 36.6C20.7 37.2 19.3 37.2 18.2 36.6L6.8 30C5.7 29.4 5 28.2 5 26.9V13.1C5 11.8 5.7 10.6 6.8 10L18.2 3.4Z' fill='url(%23g)'/%3E%3Cpath d='M13.5 27V13L26.5 27V13' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'fade-in-up': 'fadeInUp 0.35s ease-out forwards',
+            'bounce-dot': 'bounceDot 1.4s infinite ease-in-out both',
+          },
+          keyframes: {
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            bounceDot: {
+              '0%, 80%, 100%': { transform: 'scale(0.6)', opacity: '0.4' },
+              '40%': { transform: 'scale(1)', opacity: '1' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Marked.js for full Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Glassmorphism utilities */
+    .glass-panel {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Typing indicator staggered delays */
+    .dot-1 { animation-delay: -0.32s; }
+    .dot-2 { animation-delay: -0.16s; }
+    .dot-3 { animation-delay: 0s; }
+
+    /* Markdown Typography Styling */
+    .markdown-body {
+      font-size: 0.95rem;
+      line-height: 1.68;
+      word-wrap: break-word;
+    }
+    .markdown-body > *:first-child { margin-top: 0; }
+    .markdown-body > *:last-child { margin-bottom: 0; }
+
+    .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+      font-weight: 600;
+      margin-top: 1.25em;
+      margin-bottom: 0.5em;
+      line-height: 1.3;
+    }
+    .markdown-body h1 { font-size: 1.35rem; }
+    .markdown-body h2 { font-size: 1.18rem; }
+    .markdown-body h3 { font-size: 1.05rem; }
+
+    .markdown-body p {
+      margin-bottom: 0.75em;
+    }
+    .markdown-body ul, .markdown-body ol {
+      margin-bottom: 0.85em;
+      padding-left: 1.4em;
+    }
+    .markdown-body ul { list-style-type: disc; }
+    .markdown-body ol { list-style-type: decimal; }
+    .markdown-body li { margin-bottom: 0.35em; }
+
+    .markdown-body blockquote {
+      border-left: 3px solid #6366f1;
+      padding: 0.35rem 0.85rem;
+      margin: 0.85em 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: rgba(99, 102, 241, 0.08);
+      font-style: italic;
+    }
+
+    .markdown-body a {
+      color: #818cf8;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    html:not(.dark) .markdown-body a {
+      color: #4f46e5;
+    }
+
+    /* Inline code */
+    .markdown-body :not(pre) > code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      padding: 0.15em 0.42em;
+      border-radius: 0.375rem;
+      background: rgba(99, 102, 241, 0.15);
+      color: #c7d2fe;
+    }
+    html:not(.dark) .markdown-body :not(pre) > code {
+      background: rgba(79, 70, 229, 0.1);
+      color: #4338ca;
+    }
+
+    /* Code block wrapper */
+    .code-block-wrapper {
+      margin: 0.9em 0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #0b1120;
+    }
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.85rem;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code-block-wrapper pre {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* Tables */
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9em 0;
+      font-size: 0.88rem;
+      overflow-x: auto;
+      display: block;
+    }
+    .markdown-body th, .markdown-body td {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    .markdown-body th {
+      background: rgba(99, 102, 241, 0.12);
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="h-screen w-screen overflow-hidden font-sans antialiased bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500/30">
+
+  <!-- Ambient Background Glows (Dark & Light adaptive) -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-600/20 dark:bg-indigo-600/20 blur-[110px] animate-pulse-slow"></div>
+    <div class="absolute top-1/3 -right-32 w-96 h-96 rounded-full bg-cyan-500/15 dark:bg-cyan-500/15 blur-[120px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+    <div class="absolute -bottom-32 left-1/3 w-80 h-80 rounded-full bg-violet-600/15 dark:bg-violet-600/20 blur-[110px] animate-pulse-slow" style="animation-delay: 4s;"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 flex h-full w-full">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 sm:w-80 flex flex-col border-r border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/70 glass-panel transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+
+      <!-- Sidebar Top: Brand & Close (Mobile) -->
+      <div class="flex items-center justify-between px-4 py-4 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="novaHexSidebar" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1" />
+                </linearGradient>
+              </defs>
+              <path d="M18.2 3.4C19.3 2.8 20.7 2.8 21.8 3.4L33.2 10C34.3 10.6 35 11.8 35 13.1V26.9C35 28.2 34.3 29.4 33.2 30L21.8 36.6C20.7 37.2 19.3 37.2 18.2 36.6L6.8 30C5.7 29.4 5 28.2 5 26.9V13.1C5 11.8 5.7 10.6 6.8 10L18.2 3.4Z" fill="url(#novaHexSidebar)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M13.5 26.5V13.5L26.5 26.5V13.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-base tracking-tight bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 dark:from-indigo-400 dark:via-violet-300 dark:to-cyan-300 bg-clip-text text-transparent">Nova AI</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Powered by Gemini</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition" aria-label="Close sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- New Chat Button -->
+      <div class="p-3.5">
+        <button id="new-chat-btn" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-medium text-sm text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:from-indigo-500 hover:via-violet-500 hover:to-cyan-500 shadow-md shadow-indigo-500/25 hover:shadow-indigo-500/40 active:scale-[0.98] transition-all duration-200">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <!-- Persona / Mode Selector -->
+      <div class="px-3.5 pb-3 border-b border-slate-200/70 dark:border-slate-800/70">
+        <label for="persona-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 px-1">
+          Assistant Persona
+        </label>
+        <div class="relative">
+          <select id="persona-select" class="w-full appearance-none rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 px-3 py-2.5 pr-9 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition cursor-pointer">
+            <option value="general">⚡ General Assistant</option>
+            <option value="coder">💻 Code Helper</option>
+            <option value="study">📚 Study Buddy</option>
+            <option value="creative">🎨 Creative Writer</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </div>
+        <p id="persona-desc" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 px-1 leading-relaxed">
+          Helpful, clear, and well-rounded AI assistant.
+        </p>
+      </div>
+
+      <!-- Chat History List -->
+      <div class="flex-1 overflow-y-auto px-3 py-3">
+        <div class="flex items-center justify-between px-1.5 mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recent Chats</span>
+          <span id="chat-count" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+        </div>
+        <div id="chat-history-list" class="space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3.5 border-t border-slate-200/70 dark:border-slate-800/70 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Gemini 3 Flash
+        </span>
+        <span class="opacity-75">Local History</span>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="flex-1 flex flex-col h-full min-w-0 relative">
+
+      <!-- Top Header -->
+      <header class="h-16 shrink-0 flex items-center justify-between px-4 sm:px-6 border-b border-slate-200/70 dark:border-slate-800/70 bg-white/70 dark:bg-slate-900/50 glass-panel z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile Menu Button -->
+          <button id="open-sidebar-btn" class="lg:hidden p-2 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition" aria-label="Open sidebar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+
+          <div class="min-w-0">
+            <h2 id="header-chat-title" class="font-semibold text-sm sm:text-base truncate text-slate-800 dark:text-slate-100">New Conversation</h2>
+            <div class="flex items-center gap-1.5">
+              <span id="header-persona-badge" class="inline-flex items-center text-[11px] font-medium text-indigo-600 dark:text-indigo-400">⚡ General Assistant</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Right Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Theme Toggle -->
+          <button id="theme-toggle-btn" class="p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-300 hover:border-indigo-400/50 transition shadow-sm" title="Toggle Light/Dark Theme" aria-label="Toggle theme">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Scroll Area -->
+      <div id="chat-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 scroll-smooth">
+        <div class="max-w-3xl mx-auto w-full">
+
+          <!-- Welcome / Empty State -->
+          <div id="welcome-screen" class="flex flex-col items-center justify-center text-center py-8 sm:py-14 animate-fade-in-up">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-xl shadow-indigo-500/30 mb-6">
+              <svg class="w-11 h-11 text-white" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="novaHexHero" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1" />
+                  </linearGradient>
+                </defs>
+                <path d="M18.2 3.4C19.3 2.8 20.7 2.8 21.8 3.4L33.2 10C34.3 10.6 35 11.8 35 13.1V26.9C35 28.2 34.3 29.4 33.2 30L21.8 36.6C20.7 37.2 19.3 37.2 18.2 36.6L6.8 30C5.7 29.4 5 28.2 5 26.9V13.1C5 11.8 5.7 10.6 6.8 10L18.2 3.4Z" fill="url(#novaHexHero)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M13.5 26.5V13.5L26.5 26.5V13.5" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2 bg-gradient-to-r from-slate-900 via-indigo-800 to-slate-900 dark:from-white dark:via-indigo-200 dark:to-cyan-200 bg-clip-text text-transparent">
+              How can I help you today?
+            </h2>
+            <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-md mb-8">
+              Ask me anything—from coding and study concepts to travel plans and creative writing.
+            </p>
+
+            <!-- 4 Starter Prompt Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-2xl text-left">
+              <button class="starter-card group p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-800/80 hover:border-indigo-400/60 dark:hover:border-indigo-500/50 glass-panel shadow-sm hover:shadow-md hover:shadow-indigo-500/10 transition-all duration-200" data-prompt="Explain Quantum Computing simply using everyday analogies.">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                  <span class="w-8 h-8 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-base">⚛️</span>
+                  <span class="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition">Explain Quantum Computing</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 pl-10">Break down qubits &amp; superposition simply</p>
+              </button>
+
+              <button class="starter-card group p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-800/80 hover:border-cyan-400/60 dark:hover:border-cyan-500/50 glass-panel shadow-sm hover:shadow-md hover:shadow-cyan-500/10 transition-all duration-200" data-prompt="Write a clean, well-commented C++ binary search function and explain its time complexity.">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                  <span class="w-8 h-8 rounded-xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-base">💻</span>
+                  <span class="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition">Write a C++ binary search</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 pl-10">Clean code with complexity analysis</p>
+              </button>
+
+              <button class="starter-card group p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-800/80 hover:border-violet-400/60 dark:hover:border-violet-500/50 glass-panel shadow-sm hover:shadow-md hover:shadow-violet-500/10 transition-all duration-200" data-prompt="Plan a fun, balanced 3-day Goa trip itinerary covering beaches, food, and hidden gems.">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                  <span class="w-8 h-8 rounded-xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center text-base">🌴</span>
+                  <span class="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-violet-600 dark:group-hover:text-violet-300 transition">Plan a 3-day Goa trip</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 pl-10">Beaches, cafes, and sunset spots</p>
+              </button>
+
+              <button class="starter-card group p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/50 glass-panel shadow-sm hover:shadow-md hover:shadow-emerald-500/10 transition-all duration-200" data-prompt="Draft a concise, professional email applying for a summer software engineering internship.">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                  <span class="w-8 h-8 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base">✉️</span>
+                  <span class="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition">Draft a professional email</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 pl-10">Polished internship application template</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Feed -->
+          <div id="messages-list" class="space-y-6 pb-4 hidden"></div>
+
+        </div>
+      </div>
+
+      <!-- Floating Input Bar -->
+      <div class="shrink-0 px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent dark:from-[#070b14] dark:via-[#070b14]/90 dark:to-transparent z-20">
+        <div class="max-w-3xl mx-auto">
+          <div class="relative flex items-end gap-2 p-2 pl-4 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/85 glass-panel shadow-lg shadow-slate-900/5 dark:shadow-black/40 focus-within:border-indigo-500/70 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Message Nova AI... (Shift+Enter for new line)"
+              class="flex-1 max-h-40 py-2 bg-transparent border-0 resize-none focus:outline-none text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 leading-relaxed"
+            ></textarea>
+            <button
+              id="send-btn"
+              class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 hover:brightness-110 shadow-md shadow-indigo-500/30 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none active:scale-95 transition-all"
+              title="Send message"
+              aria-label="Send message"
+            >
+              <svg class="w-4 h-4 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2">
+            Nova AI can make mistakes. Verify important information.
+          </p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (() => {
+      // ==================== CONFIGURATION ====================
+      const apiKey = ""; // Provided automatically at runtime
+      const MODEL_NAME = "gemini-3-flash-preview";
+      const API_URL = "/api/chat";
+
+      const STORAGE_KEY = "nova_ai_chats_v1";
+      const THEME_KEY = "nova_ai_theme_v1";
+
+      const PERSONAS = {
+        general: {
+          label: "⚡ General Assistant",
+          desc: "Helpful, clear, and well-rounded AI assistant.",
+          systemPrompt:
+            "You are Nova AI, a helpful, concise, and friendly AI assistant. Use clean Markdown formatting (headings, bullet points, bold text, and code blocks when relevant) to make your answers easy to read."
+        },
+        coder: {
+          label: "💻 Code Helper",
+          desc: "Clean code, debugging, and architecture explanations.",
+          systemPrompt:
+            "You are Nova AI in Code Helper mode. Provide clean, well-commented, production-quality code with clear explanations, edge cases, and time/space complexity when relevant. Always use fenced Markdown code blocks with the language specified."
+        },
+        study: {
+          label: "📚 Study Buddy",
+          desc: "Step-by-step explanations, analogies, and study tips.",
+          systemPrompt:
+            "You are Nova AI in Study Buddy mode. Explain concepts step by step using intuitive analogies, structured summaries, and quick self-check questions to help the student master the topic."
+        },
+        creative: {
+          label: "🎨 Creative Writer",
+          desc: "Expressive writing, brainstorming, and storytelling.",
+          systemPrompt:
+            "You are Nova AI in Creative Writer mode. Craft vivid, engaging, and original prose, stories, scripts, or marketing copy tailored to the user's tone and audience."
+        }
+      };
+
+      // ==================== DOM REFERENCES ====================
+      const htmlEl = document.documentElement;
+      const sidebar = document.getElementById("sidebar");
+      const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+      const openSidebarBtn = document.getElementById("open-sidebar-btn");
+      const closeSidebarBtn = document.getElementById("close-sidebar-btn");
+      const newChatBtn = document.getElementById("new-chat-btn");
+      const personaSelect = document.getElementById("persona-select");
+      const personaDesc = document.getElementById("persona-desc");
+      const chatHistoryList = document.getElementById("chat-history-list");
+      const chatCount = document.getElementById("chat-count");
+      const headerChatTitle = document.getElementById("header-chat-title");
+      const headerPersonaBadge = document.getElementById("header-persona-badge");
+      const themeToggleBtn = document.getElementById("theme-toggle-btn");
+      const chatContainer = document.getElementById("chat-container");
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const messagesList = document.getElementById("messages-list");
+      const chatInput = document.getElementById("chat-input");
+      const sendBtn = document.getElementById("send-btn");
+      const toastContainer = document.getElementById("toast-container");
+
+      // ==================== APP STATE ====================
+      let chats = [];
+      let currentChatId = null;
+      let currentPersona = "general";
+      let isGenerating = false;
+
+      // ==================== UTILITIES ====================
+      function generateId() {
+        return "chat_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatTime(isoString) {
+        try {
+          return new Date(isoString).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch {
+          return "";
+        }
+      }
+
+      function showToast(message, type = "info") {
+        const toast = document.createElement("div");
+        const colorClasses =
+          type === "error"
+            ? "bg-rose-600/95 text-white border-rose-400/40"
+            : type === "success"
+            ? "bg-emerald-600/95 text-white border-emerald-400/40"
+            : "bg-slate-900/90 dark:bg-slate-800/95 text-white border-slate-700/60";
+
+        toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-lg glass-panel animate-fade-in-up ${colorClasses}`;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(-6px)";
+          toast.style.transition = "all 0.25s ease";
+          setTimeout(() => toast.remove(), 260);
+        }, 2800);
+      }
+
+      async function copyToClipboard(text, btn) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          if (btn) {
+            const original = btn.innerHTML;
+            btn.innerHTML = `<span class="text-emerald-400">✓ Copied</span>`;
+            setTimeout(() => {
+              btn.innerHTML = original;
+            }, 1800);
+          }
+          showToast("Code copied to clipboard", "success");
+        } catch {
+          showToast("Unable to copy code", "error");
+        }
+      }
+
+      // ==================== MARKDOWN RENDERER ====================
+      function renderMarkdown(markdownText) {
+        if (typeof marked === "undefined") {
+          return `<p>${escapeHtml(markdownText).replace(/\n/g, "<br>")}</p>`;
+        }
+
+        const renderer = new marked.Renderer();
+        renderer.code = function (codeOrToken, langArg) {
+          const isToken = typeof codeOrToken === "object" && codeOrToken !== null;
+          const rawCode = isToken ? codeOrToken.text || "" : codeOrToken || "";
+          const lang = (isToken ? codeOrToken.lang : langArg) || "code";
+          const safeLang = escapeHtml(lang.trim() || "code");
+          const safeCode = escapeHtml(rawCode);
+          const encodedCode = encodeURIComponent(rawCode);
+
+          return `
+            <div class="code-block-wrapper">
+              <div class="code-block-header">
+                <span>${safeLang}</span>
+                <button type="button" class="copy-code-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-700/80 transition cursor-pointer" data-code="${encodedCode}">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre><code>${safeCode}</code></pre>
+            </div>
+          `;
+        };
+
+        try {
+          return marked.parse(markdownText, {
+            renderer,
+            breaks: true,
+            gfm: true
+          });
+        } catch {
+          return `<p>${escapeHtml(markdownText).replace(/\n/g, "<br>")}</p>`;
+        }
+      }
+
+      // ==================== THEME MANAGEMENT ====================
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "light") {
+          htmlEl.classList.remove("dark");
+        } else {
+          htmlEl.classList.add("dark");
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = htmlEl.classList.toggle("dark");
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      }
+
+      // ==================== SIDEBAR CONTROLS ====================
+      function openSidebar() {
+        sidebar.classList.remove("-translate-x-full");
+        sidebarBackdrop.classList.remove("hidden");
+      }
+
+      function closeSidebar() {
+        sidebar.classList.add("-translate-x-full");
+        sidebarBackdrop.classList.add("hidden");
+      }
+
+      // ==================== CHAT PERSISTENCE ====================
+      function loadChats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          chats = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(chats)) chats = [];
+        } catch {
+          chats = [];
+        }
+      }
+
+      function saveChats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getActiveChat() {
+        return chats.find((c) => c.id === currentChatId) || null;
+      }
+
+      function updatePersonaUI() {
+        const info = PERSONAS[currentPersona] || PERSONAS.general;
+        personaSelect.value = currentPersona;
+        personaDesc.textContent = info.desc;
+        headerPersonaBadge.textContent = info.label;
+      }
+
+      function startNewChat() {
+        if (isGenerating) return;
+        currentChatId = null;
+        renderSidebarHistory();
+        renderWorkspace();
+        closeSidebar();
+        chatInput.focus();
+      }
+
+      function selectChat(id) {
+        if (isGenerating) return;
+        const found = chats.find((c) => c.id === id);
+        if (!found) return;
+        currentChatId = found.id;
+        currentPersona = found.persona || "general";
+        updatePersonaUI();
+        renderSidebarHistory();
+        renderWorkspace();
+        closeSidebar();
+      }
+
+      function deleteChat(id, event) {
+        event.stopPropagation();
+        if (isGenerating) return;
+        chats = chats.filter((c) => c.id !== id);
+        if (currentChatId === id) {
+          currentChatId = null;
+        }
+        saveChats();
+        renderSidebarHistory();
+        renderWorkspace();
+        showToast("Conversation deleted", "info");
+      }
+
+      // ==================== RENDERING ====================
+      function renderSidebarHistory() {
+        chatCount.textContent = String(chats.length);
+        chatHistoryList.innerHTML = "";
+
+        if (chats.length === 0) {
+          chatHistoryList.innerHTML = `
+            <div class="px-2 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+              No saved chats yet. Start a conversation!
+            </div>
+          `;
+          return;
+        }
+
+        chats.forEach((chat) => {
+          const isActive = chat.id === currentChatId;
+          const item = document.createElement("div");
+          item.className = `group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-all text-sm ${
+            isActive
+              ? "bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 font-medium border border-indigo-400/30"
+              : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 border border-transparent"
+          }`;
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "truncate flex-1";
+          titleSpan.textContent = chat.title || "Untitled Chat";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className =
+            "opacity-0 group-hover:opacity-100 p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition";
+          delBtn.title = "Delete chat";
+          delBtn.setAttribute("aria-label", "Delete chat");
+          delBtn.innerHTML = `
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+          `;
+          delBtn.addEventListener("click", (e) => deleteChat(chat.id, e));
+
+          item.addEventListener("click", () => selectChat(chat.id));
+          item.appendChild(titleSpan);
+          item.appendChild(delBtn);
+          chatHistoryList.appendChild(item);
+        });
+      }
+
+      function renderWorkspace() {
+        const activeChat = getActiveChat();
+        messagesList.innerHTML = "";
+
+        if (!activeChat || activeChat.messages.length === 0) {
+          welcomeScreen.classList.remove("hidden");
+          messagesList.classList.add("hidden");
+          headerChatTitle.textContent = "New Conversation";
+          return;
+        }
+
+        welcomeScreen.classList.add("hidden");
+        messagesList.classList.remove("hidden");
+        headerChatTitle.textContent = activeChat.title;
+
+        activeChat.messages.forEach((msg) => {
+          messagesList.appendChild(createMessageElement(msg));
+        });
+        scrollToBottom();
+      }
+
+      function createMessageElement(msg) {
+        const isUser = msg.role === "user";
+        const wrapper = document.createElement("div");
+        wrapper.className = `flex gap-3 sm:gap-4 animate-fade-in-up ${isUser ? "flex-row-reverse" : "flex-row"}`;
+
+        // Avatar
+        const avatar = document.createElement("div");
+        avatar.className = isUser
+          ? "w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 bg-gradient-to-br from-slate-700 to-slate-900 dark:from-indigo-500 dark:to-violet-600 text-white flex items-center justify-center text-xs font-semibold shadow-md"
+          : "w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 text-white flex items-center justify-center shadow-md shadow-indigo-500/20";
+
+        avatar.innerHTML = isUser
+          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>`
+          : `<svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18.2 3.4C19.3 2.8 20.7 2.8 21.8 3.4L33.2 10C34.3 10.6 35 11.8 35 13.1V26.9C35 28.2 34.3 29.4 33.2 30L21.8 36.6C20.7 37.2 19.3 37.2 18.2 36.6L6.8 30C5.7 29.4 5 28.2 5 26.9V13.1C5 11.8 5.7 10.6 6.8 10L18.2 3.4Z" fill="rgba(255,255,255,0.16)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /><path d="M13.5 26.5V13.5L26.5 26.5V13.5" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+
+        // Content column
+        const contentCol = document.createElement("div");
+        contentCol.className = `flex flex-col max-w-[85%] sm:max-w-[80%] min-w-0 ${isUser ? "items-end" : "items-start"}`;
+
+        const bubble = document.createElement("div");
+        if (isUser) {
+          bubble.className =
+            "px-4 py-3 rounded-2xl rounded-tr-sm bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-600 text-white shadow-md shadow-indigo-500/20 text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap break-words";
+          bubble.textContent = msg.text;
+        } else {
+          bubble.className = msg.isError
+            ? "px-4 py-3 rounded-2xl rounded-tl-sm bg-rose-50/90 dark:bg-rose-950/50 border border-rose-300/70 dark:border-rose-800/70 text-rose-700 dark:text-rose-200 text-sm leading-relaxed"
+            : "px-4 py-3.5 rounded-2xl rounded-tl-sm bg-white/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/90 text-slate-800 dark:text-slate-100 glass-panel shadow-sm markdown-body w-full";
+          bubble.innerHTML = msg.isError ? escapeHtml(msg.text) : renderMarkdown(msg.text);
+        }
+
+        const meta = document.createElement("span");
+        meta.className = "text-[11px] text-slate-400 dark:text-slate-500 mt-1 px-1";
+        meta.textContent = formatTime(msg.timestamp);
+
+        contentCol.appendChild(bubble);
+        contentCol.appendChild(meta);
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(contentCol);
+        return wrapper;
+      }
+
+      function createTypingIndicator() {
+        const el = document.createElement("div");
+        el.id = "typing-indicator";
+        el.className = "flex gap-3 sm:gap-4 animate-fade-in-up";
+        el.innerHTML = `
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+            <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M18.2 3.4C19.3 2.8 20.7 2.8 21.8 3.4L33.2 10C34.3 10.6 35 11.8 35 13.1V26.9C35 28.2 34.3 29.4 33.2 30L21.8 36.6C20.7 37.2 19.3 37.2 18.2 36.6L6.8 30C5.7 29.4 5 28.2 5 26.9V13.1C5 11.8 5.7 10.6 6.8 10L18.2 3.4Z" fill="rgba(255,255,255,0.16)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+              <path d="M13.5 26.5V13.5L26.5 26.5V13.5" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="px-4 py-3.5 rounded-2xl rounded-tl-sm bg-white/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/90 glass-panel flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-bounce-dot dot-1"></span>
+            <span class="w-2 h-2 rounded-full bg-violet-500 animate-bounce-dot dot-2"></span>
+            <span class="w-2 h-2 rounded-full bg-cyan-500 animate-bounce-dot dot-3"></span>
+          </div>
+        `;
+        return el;
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(() => {
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        });
+      }
+
+      // ==================== GEMINI API CALL WITH EXPONENTIAL BACKOFF ====================
+      async function callGeminiAPI(historyMessages, personaKey) {
+        const persona = PERSONAS[personaKey] || PERSONAS.general;
+
+        // Build multi-turn contents array (excluding error messages)
+        const contents = historyMessages
+          .filter((m) => !m.isError)
+          .map((m) => ({
+            role: m.role === "user" ? "user" : "model",
+            parts: [{ text: m.text }]
+          }));
+
+        const payload = {
+          contents,
+          systemInstruction: {
+            parts: [{ text: persona.systemPrompt }]
+          }
+        };
+
+        const delays = [1000, 2000, 4000, 8000, 16000];
+        let lastError = null;
+
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const response = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              if (response.status === 429 || response.status >= 500) {
+                throw new Error(`HTTP ${response.status}`);
+              }
+              const errData = await response.json().catch(() => ({}));
+              throw new Error(errData?.error?.message || `Request failed (${response.status})`);
+            }
+
+            const data = await response.json();
+            const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!replyText) {
+              throw new Error("Empty response received from Gemini API.");
+            }
+            return replyText;
+          } catch (err) {
+            lastError = err;
+            if (attempt < delays.length) {
+              await new Promise((res) => setTimeout(res, delays[attempt]));
+            }
+          }
+        }
+
+        throw lastError || new Error("Failed to connect to Gemini API.");
+      }
+
+      // ==================== SEND MESSAGE FLOW ====================
+      async function handleSendMessage(overrideText = null) {
+        if (isGenerating) return;
+        const text = (overrideText !== null ? overrideText : chatInput.value).trim();
+        if (!text) return;
+
+        // Create chat if none active
+        let activeChat = getActiveChat();
+        if (!activeChat) {
+          const title = text.length > 36 ? text.slice(0, 36) + "…" : text;
+          activeChat = {
+            id: generateId(),
+            title,
+            persona: currentPersona,
+            createdAt: new Date().toISOString(),
+            messages: []
+          };
+          chats.unshift(activeChat);
+          currentChatId = activeChat.id;
+        }
+
+        // Append user message
+        const userMsg = {
+          role: "user",
+          text,
+          timestamp: new Date().toISOString()
+        };
+        activeChat.messages.push(userMsg);
+        saveChats();
+
+        // Reset input
+        chatInput.value = "";
+        autoResizeTextarea();
+
+        // Update UI
+        renderSidebarHistory();
+        welcomeScreen.classList.add("hidden");
+        messagesList.classList.remove("hidden");
+        headerChatTitle.textContent = activeChat.title;
+        messagesList.appendChild(createMessageElement(userMsg));
+
+        // Lock UI & show typing indicator
+        isGenerating = true;
+        sendBtn.disabled = true;
+        const typingEl = createTypingIndicator();
+        messagesList.appendChild(typingEl);
+        scrollToBottom();
+
+        try {
+          const aiReply = await callGeminiAPI(activeChat.messages, activeChat.persona);
+          typingEl.remove();
+
+          const aiMsg = {
+            role: "model",
+            text: aiReply,
+            timestamp: new Date().toISOString()
+          };
+          activeChat.messages.push(aiMsg);
+          saveChats();
+          messagesList.appendChild(createMessageElement(aiMsg));
+          scrollToBottom();
+        } catch (err) {
+          typingEl.remove();
+          const errorMsg = {
+            role: "model",
+            text: `⚠️ Sorry, I couldn't get a response right now (${err.message || "Network error"}). Please try again.`,
+            timestamp: new Date().toISOString(),
+            isError: true
+          };
+          activeChat.messages.push(errorMsg);
+          saveChats();
+          messagesList.appendChild(createMessageElement(errorMsg));
+          showToast("Failed to reach Gemini API. Please retry.", "error");
+          scrollToBottom();
+        } finally {
+          isGenerating = false;
+          sendBtn.disabled = false;
+          chatInput.focus();
+        }
+      }
+
+      // ==================== AUTO-RESIZE TEXTAREA ====================
+      function autoResizeTextarea() {
+        chatInput.style.height = "auto";
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + "px";
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      openSidebarBtn.addEventListener("click", openSidebar);
+      closeSidebarBtn.addEventListener("click", closeSidebar);
+      sidebarBackdrop.addEventListener("click", closeSidebar);
+      newChatBtn.addEventListener("click", startNewChat);
+      themeToggleBtn.addEventListener("click", toggleTheme);
+
+      personaSelect.addEventListener("change", (e) => {
+        currentPersona = e.target.value;
+        updatePersonaUI();
+        const activeChat = getActiveChat();
+        if (activeChat) {
+          activeChat.persona = currentPersona;
+          saveChats();
+        }
+        showToast(`Switched to ${PERSONAS[currentPersona].label}`, "info");
+      });
+
+      chatInput.addEventListener("input", autoResizeTextarea);
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSendMessage();
+        }
+      });
+
+      sendBtn.addEventListener("click", () => handleSendMessage());
+
+      // Starter prompt cards
+      document.querySelectorAll(".starter-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const prompt = card.getAttribute("data-prompt");
+          if (prompt) handleSendMessage(prompt);
+        });
+      });
+
+      // Delegated click handler for "Copy Code" buttons inside Markdown
+      messagesList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".copy-code-btn");
+        if (!btn) return;
+        const code = decodeURIComponent(btn.getAttribute("data-code") || "");
+        copyToClipboard(code, btn);
+      });
+
+      // ==================== INITIALIZE ====================
+      initTheme();
+      loadChats();
+      updatePersonaUI();
+      renderSidebarHistory();
+      renderWorkspace();
+    })();
+  </script>
+</body>
+</html>
